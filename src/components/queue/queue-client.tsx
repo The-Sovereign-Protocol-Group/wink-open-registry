@@ -32,11 +32,16 @@ export function QueueClient() {
   const [filter, setFilter] = useState<CaseStatus | "all">("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  // Render shells on the server, then reveal rows once mounted (localStorage is
+  // the source of truth for staged cases, so this avoids a hydration mismatch).
+  const [mounted, setMounted] = useState(false);
   const [disputeCase, setDisputeCase] = useState<RegistryCase | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   // 1s ticker powers all countdowns.
   useEffect(() => {
+    setMounted(true);
+    setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
@@ -73,7 +78,7 @@ export function QueueClient() {
       <div className="card-glass flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <LiveBadge />
         <span className="text-[11px] text-slate-400">
-          {hydrated ? `${cases.length} cases` : "loading…"} ·{" "}
+          {mounted && hydrated ? `${cases.length} cases` : "loading…"} ·{" "}
           <span className="text-slate-300">{localCount} local</span> ·{" "}
           <span className="text-slate-500">{githubCount} GitHub</span> ·{" "}
           <span className="text-slate-600">{demoCount} demo fixtures</span>
@@ -135,9 +140,10 @@ export function QueueClient() {
       </div>
 
       {/* Table */}
-      {!hydrated ? (
-        <div className="card-glass grid place-items-center py-16 text-[11px] text-slate-500">
-          Loading case queue…
+      {!mounted || !hydrated ? (
+        <div className="card-glass grid place-items-center gap-2 py-16 text-[11px] text-slate-500">
+          <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-[#00F0FF]" aria-hidden />
+          Loading case queue from this browser and the GitHub registry…
         </div>
       ) : filtered.length === 0 ? (
         <div className="card-glass grid place-items-center py-16 text-center">
