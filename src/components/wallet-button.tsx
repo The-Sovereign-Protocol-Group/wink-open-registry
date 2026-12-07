@@ -13,7 +13,11 @@ export function WalletButton() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [cluster] = useCluster();
-  const ref = useRef<HTMLDivElement>(null);
+  // The panel is rendered in a portal on document.body, so it is NOT a DOM
+  // descendant of the trigger. Track both, otherwise the outside-click handler
+  // fires on the very first click inside the modal and closes it instantly.
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -23,7 +27,10 @@ export function WalletButton() {
       if (e.key === "Escape") setOpen(false);
     };
     const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target)) return;
+      if (panelRef.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onClick);
@@ -36,7 +43,7 @@ export function WalletButton() {
   const address = publicKey?.toBase58() ?? null;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={triggerRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -56,6 +63,7 @@ export function WalletButton() {
             <div className="fixed inset-0 z-[95]" role="presentation">
               <div className="absolute inset-0 bg-[#02040a]/70 backdrop-blur-sm" onClick={() => setOpen(false)} aria-hidden />
               <div
+                ref={panelRef}
                 role="dialog"
                 aria-label="Wallet connection"
                 className="card-glass-strong absolute left-1/2 top-24 z-10 w-[min(92vw,380px)] -translate-x-1/2 overflow-hidden"
