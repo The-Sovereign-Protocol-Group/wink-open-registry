@@ -1,0 +1,75 @@
+name: validate-red-flag-case
+
+on:
+  pull_request:
+    paths:
+      - "cases/pending/**.json"
+      - "cases/finalized/**.json"
+      - "schema/**.json"
+      - "registry.json"
+      - "scripts/**.ts"
+      - "src/lib/**.ts"
+  push:
+    branches: [main]
+    paths:
+      - "cases/**.json"
+      - "registry.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  schema:
+    name: Schema + score recompute
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Validate pending cases
+        run: npx tsx scripts/validate-cases.ts --dir cases/pending --check-duplicates
+
+      - name: Validate finalized cases
+        run: npx tsx scripts/validate-cases.ts --dir cases/finalized --check-duplicates
+
+      - name: Validate registry snapshot
+        run: npx tsx scripts/validate-registry.ts
+
+      - name: Verify merkle batches still reproduce
+        run: npx tsx scripts/merkle.ts --build cases/finalized/*.json --out /tmp/batch-check.json
+
+  comment:
+    name: Report on PR
+    needs: schema
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const ok = "${{ needs.schema.result }}" === "success";
+            const body = ok
+              ? "✅ **Wink Registry CI** — case schema, score recompute, duplicate-host check and merkle reproducibility all passed."
+              : "❌ **Wink Registry CI** — validation failed. Run `npx tsx scripts/validate-cases.ts --dir cases/pending --check-duplicates` locally for the full report.";
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

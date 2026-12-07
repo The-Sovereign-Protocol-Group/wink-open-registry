@@ -1,0 +1,74 @@
+{
+  "kind": "wink-registry-batch",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-07T09:07:54.230Z",
+  "leafPreimage": "<host>:<status>:<caseId>",
+  "count": 3,
+  "merkleRoot": "979454e8459c6b414ad88069cf2a14f5e2476c746107c40e2ddbfb5bf0d616cc",
+  "cases": [
+    {
+      "caseId": "WINK-2025-10-2C6P",
+      "host": "app-phantom-verify.top",
+      "status": "confirmed_malicious"
+    },
+    {
+      "caseId": "WINK-2025-10-6B0N",
+      "host": "not-a-drainer.example.com",
+      "status": "rejected_false"
+    },
+    {
+      "caseId": "WINK-2025-10-9F4D",
+      "host": "so1ana-actions-rewards.xyz",
+      "status": "confirmed_malicious"
+    }
+  ],
+  "proofs": [
+    {
+      "caseId": "WINK-2025-10-2C6P",
+      "value": "app-phantom-verify.top:confirmed_malicious:WINK-2025-10-2C6P",
+      "leaf": "8b90cb7114d6089e4e72d1b40785dabba00ef0c85819fdaa1fdfe29b4ffae045",
+      "index": 0,
+      "siblings": [
+        {
+          "hash": "0cf7c24e63963194760e5793876848b03ee43153ef628fe6ebcb7a9ecb730569",
+          "position": "right"
+        },
+        {
+          "hash": "92560b73fb91211987af2f1ac7e919643066eb5709490f136a7cdbc93cbd57a9",
+          "position": "right"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-10-6B0N",
+      "value": "not-a-drainer.example.com:rejected_false:WINK-2025-10-6B0N",
+      "leaf": "0cf7c24e63963194760e5793876848b03ee43153ef628fe6ebcb7a9ecb730569",
+      "index": 1,
+      "siblings": [
+        {
+          "hash": "8b90cb7114d6089e4e72d1b40785dabba00ef0c85819fdaa1fdfe29b4ffae045",
+          "position": "left"
+        },
+        {
+          "hash": "92560b73fb91211987af2f1ac7e919643066eb5709490f136a7cdbc93cbd57a9",
+          "position": "right"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-10-9F4D",
+      "value": "so1ana-actions-rewards.xyz:confirmed_malicious:WINK-2025-10-9F4D",
+      "leaf": "92560b73fb91211987af2f1ac7e919643066eb5709490f136a7cdbc93cbd57a9",
+      "index": 2,
+      "siblings": [
+        {
+          "hash": "ae0bd4e34f6982463d9dfe77393c7aaf406eefa549117bbff3a28bff63468d45",
+          "position": "left"
+        }
+      ],
+      "valid": true
+    }
+  ]
+}

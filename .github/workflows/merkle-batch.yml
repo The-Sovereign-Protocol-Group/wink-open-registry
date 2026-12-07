@@ -1,0 +1,64 @@
+name: batch-merkle-root
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # daily 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write promotions to cases/finalized"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merkle-batch
+  cancel-in-progress: false
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Promote window-expired cases
+        run: npx tsx scripts/merkle.ts --promote --dir cases/pending --apply
+
+      - name: Build Merkle root
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          npx tsx scripts/merkle.ts --build cases/finalized/*.json --out "batches/${DATE}.json"
+          echo "BATCH_FILE=batches/${DATE}.json" >> "$GITHUB_ENV"
+
+      - name: Commit batch manifest
+        run: |
+          git config user.name "wink-registry-bot"
+          git config user.email "bot@sovereign-protocol.group"
+          git add cases/ batches/
+          if git diff --cached --quiet; then
+            echo "nothing to anchor"
+            exit 0
+          fi
+          git commit -m "chore(batch): anchor $(date -u +%Y-%m-%d) merkle root"
+          git push
+
+      - name: Summarise
+        run: |
+          {
+            echo "### Merkle batch"
+            echo ""
+            echo '```'
+            head -12 "$BATCH_FILE"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
