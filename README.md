@@ -153,6 +153,24 @@ The same algorithm is exposed in the browser (`/registry` → *Open verifier*) s
 
 ---
 
+## Where the data comes from
+
+This repository is **private**, so `raw.githubusercontent.com` 404s without a token — an HTTP
+read of `registry.json` would silently fall back to fixtures. The registry is therefore read
+**straight off the checked-out files** (`readFileSync`), which is the honest GitOps model: the
+JSON in the branch *is* the database.
+
+| Env var | Effect |
+| --- | --- |
+| *(unset)* | Read `registry.json` + `cases/` from the repo checkout. Source header: `github`. |
+| `WINK_FORCE_DEMO=1` | Always serve the bundled DEMO / PREVIEW snapshot. |
+| `WINK_REGISTRY_REMOTE=1` | Opt into HTTP reads of a mirror (needs `WINK_GITHUB_TOKEN` if private). |
+| `WINK_GITHUB_TOKEN` | Optional token used only for remote reads. |
+
+`next.config.ts` sets `outputFileTracingIncludes` for `/`, `/registry`, `/api/registry`,
+`/registry.json` and `/api/cases` so those JSON files are packaged into the Vercel functions —
+without it, serverless deployments would fall back to the demo snapshot.
+
 ## Security posture
 
 - **Strict Zod validation** on every input; Base58 pubkeys are validated with `@solana/web3.js` `PublicKey`, not a loose regex.
