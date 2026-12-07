@@ -1,27 +1,54 @@
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import type { RegistryHost, RegistrySnapshot } from "./types";
 
 /**
  * Zero-database GitOps reads.
  *
- * Server-side we fetch the canonical snapshots straight from raw.githubusercontent.
- * If the network is unavailable (local dev, rate-limit, airgap) we fall back to
- * the bundled DEMO snapshot and tag every record with source: "demo" so the UI
- * can label it honestly.
+ * IMPORTANT: this repository is private, so `raw.githubusercontent.com` returns
+ * 404 for it without a token. The registry is therefore read straight off disk
+ * from the checked-out repo — the same files a contributor edits in a PR. That
+ * works identically in local dev, in CI and on Vercel (see
+ * `outputFileTracingIncludes` in next.config.ts).
+ *
+ * Set WINK_REGISTRY_REMOTE=1 to opt into an HTTP source instead (only useful
+ * for a public mirror, or when WINK_GITHUB_TOKEN is present).
+ * Set WINK_FORCE_DEMO=1 to always serve the bundled DEMO / PREVIEW snapshot.
  */
 
-const RAW_BASE = "https://raw.githubusercontent.com/The-Sovereign-Protocol-Group/wink-open-registry/main";
+const REPO_ROOT = process.cwd();
+const REPO_SLUG = "The-Sovereign-Protocol-Group/wink-open-registry";
 
 type FetchResult<T> = { data: T; live: boolean; error: string | null };
 
-async function fetchJson<T>(path: string, timeoutMs = 4000): Promise<T | null> {
+function readRepoJson<T>(relativePath: string): T | null {
+  // Never allow path traversal out of the repo root.
+  if (relativePath.includes("..")) return null;
+  const full = join(REPO_ROOT, relativePath);
+  if (!existsSync(full)) return null;
+  try {
+    return JSON.parse(readFileSync(full, "utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchRemote<T>(relativePath: string, timeoutMs = 4000): Promise<T | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const token = process.env.WINK_GITHUB_TOKEN;
   try {
-    const res = await fetch(`${RAW_BASE}/${path}`, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-      next: { revalidate: 120 },
-    });
+    const res = await fetch(
+      `https://raw.githubusercontent.com/${REPO_SLUG}/main/${relativePath}`,
+      {
+        signal: controller.signal,
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        next: { revalidate: 120 },
+      },
+    );
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
@@ -39,44 +66,47 @@ export async function loadRegistrySnapshot(): Promise<FetchResult<RegistrySnapsh
       error: "WINK_FORCE_DEMO=1 — serving the bundled DEMO / PREVIEW snapshot.",
     };
   }
-  const live = await fetchJson<RegistrySnapshot>("registry.json");
-  if (live && Array.isArray(live.trusted) && Array.isArray(live.malicious)) {
-    return { data: live, live: true, error: null };
+
+  if (process.env.WINK_REGISTRY_REMOTE === "1") {
+    const remote = await fetchRemote<RegistrySnapshot>("registry.json");
+    if (remote && Array.isArray(remote.trusted) && Array.isArray(remote.malicious)) {
+      return { data: remote, live: true, error: null };
+    }
   }
+
+  const local = readRepoJson<RegistrySnapshot>("registry.json");
+  if (local && Array.isArray(local.trusted) && Array.isArray(local.malicious)) {
+    return { data: local, live: true, error: null };
+  }
+
   return {
     data: demoRegistrySnapshot(),
     live: false,
-    error: "GitHub registry.json unreachable — showing bundled DEMO / PREVIEW snapshot.",
+    error: "registry.json not found in the repo checkout — showing bundled DEMO / PREVIEW snapshot.",
   };
 }
 
-/** Directory listing via the public GitHub contents API (optional, best-effort). */
+const SAFE_CASE_FILE = /^[A-Za-z0-9._-]+\.json$/;
+
+/** Directory listing for cases/{pending,finalized}. */
 export async function listCaseFiles(kind: "pending" | "finalized"): Promise<string[] | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
+  const dir = join(REPO_ROOT, "cases", kind);
+  if (!existsSync(dir)) return null;
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/The-Sovereign-Protocol-Group/wink-open-registry/contents/cases/${kind}`,
-      {
-        signal: controller.signal,
-        headers: { Accept: "application/vnd.github+json" },
-        next: { revalidate: 300 },
-      },
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as { name?: string }[];
-    if (!Array.isArray(json)) return null;
-    return json.map((f) => f.name ?? "").filter((n) => n.endsWith(".json"));
+    return readdirSync(dir)
+      .filter((f) => SAFE_CASE_FILE.test(f) && !f.startsWith("."))
+      .sort();
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
-export async function loadCaseFile<T>(kind: "pending" | "finalized", name: string): Promise<T | null> {
-  if (!/^[A-Za-z0-9._-]+\.json$/.test(name)) return null;
-  return fetchJson<T>(`cases/${kind}/${name}`);
+export async function loadCaseFile<T>(
+  kind: "pending" | "finalized",
+  name: string,
+): Promise<T | null> {
+  if (!SAFE_CASE_FILE.test(name)) return null;
+  return readRepoJson<T>(join("cases", kind, name));
 }
 
 const DEMO_UPDATED_AT = "2025-11-24T09:12:00.000Z";
