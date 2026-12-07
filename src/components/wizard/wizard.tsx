@@ -356,7 +356,6 @@ export function SubmissionWizard() {
             hash={hash}
             signed={Boolean(signature)}
             signature={signature}
-            signedMessage={signedMessage}
             signing={signing}
             signError={signError}
             onSign={() => void onSign()}

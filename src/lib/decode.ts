@@ -187,6 +187,8 @@ export function decodeSerializedTransaction(base64: string): DecodeResult {
       }
     }
 
+    // Header sanity: required signatures can never exceed the key count.
+    if (numRequiredSignatures > accountKeys.length) truncated = true;
     if (reader.remaining > 0) truncated = true;
 
     return {

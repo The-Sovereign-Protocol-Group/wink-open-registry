@@ -32,7 +32,6 @@ export function StepSubmit({
   hash,
   signed,
   signature,
-  signedMessage,
   signing,
   signError,
   onSign,
@@ -45,7 +44,7 @@ export function StepSubmit({
   hash: string | null;
   signed: boolean;
   signature: string | null;
-  signedMessage: string | null;
+  signedMessage?: string | null;
   signing: boolean;
   signError: string | null;
   onSign: () => void;
