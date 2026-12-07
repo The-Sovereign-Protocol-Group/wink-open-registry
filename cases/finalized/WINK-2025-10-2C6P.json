@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseId": "WINK-2025-10-2C6P",
+  "submittedAt": "2026-12-04T17:07:52.342Z",
+  "cluster": "mainnet-beta",
+  "target": {
+    "type": "apex_host",
+    "raw": "https://app-phantom-verify.top",
+    "host": "app-phantom-verify.top",
+    "url": "https://app-phantom-verify.top"
+  },
+  "classification": {
+    "category": "set_authority_trap",
+    "severity": "critical"
+  },
+  "evidence": {
+    "checklist": {
+      "HTTPS_STRICT": true,
+      "SSRF_SAFE_HOST": true,
+      "CORS_PREFLIGHT": true,
+      "ACTIONS_JSON_BIND": true,
+      "SCHEMA_VALID": true,
+      "HOMOGRAPH_GUARD": true,
+      "HREF_ORIGIN_MATCH": true,
+      "TX_DECODE_CLEAN": false,
+      "PROGRAM_ALLOWLIST": false,
+      "AUTHORITY_TRAP_SCAN": false,
+      "FEE_PAYER_ISOLATION": true,
+      "RPC_SIM_STATE_DIFF": true,
+      "CHAINED_NEXT_AUDIT": true,
+      "REGISTRY_REPUTATION": true
+    },
+    "riskScore": 71,
+    "failedChecks": [
+      "TX_DECODE_CLEAN",
+      "PROGRAM_ALLOWLIST",
+      "AUTHORITY_TRAP_SCAN"
+    ],
+    "summary": "Serialized payload invokes SPL Token SetAuthority transferring the mint authority of the victim token to an attacker-controlled key. Owner never responded inside the 72h window.",
+    "proofs": []
+  },
+  "reporter": {
+    "wallet": "6QWeT6FpAnHtb1XDh2J8sJZLc4mK9vTn8sUqZ5xDxPGP",
+    "tier": 0,
+    "bondSol": 0.05,
+    "signed": false,
+    "signature": null,
+    "signedMessage": null
+  },
+  "optimisticWindow": {
+    "hours": 72,
+    "reason": "72h extended — previously trusted / high-traffic domain.",
+    "startedAt": "2026-12-04T17:07:52.342Z",
+    "deadline": "2026-12-07T17:07:52.342Z"
+  },
+  "status": "confirmed_malicious",
+  "merkleRoot": "0x9c1f4a7b2e8d3f5061b4a9c7de82f31045b6c9a1e7d248fb63c0a9154d7e2b8c",
+  "resolution": {
+    "decidedAt": "2026-12-07T01:07:52.342Z",
+    "verdict": "confirmed_malicious",
+    "feePct": 25,
+    "refundPct": 75,
+    "slashPct": 0,
+    "bondPayoutSol": 0.0375,
+    "note": "Confirmed by two independent Gold Guardians during the extended window."
+  }
+}

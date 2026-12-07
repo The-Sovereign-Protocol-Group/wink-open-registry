@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseId": "WINK-2025-10-6B0N",
+  "submittedAt": "2026-12-02T09:07:52.342Z",
+  "cluster": "mainnet-beta",
+  "target": {
+    "type": "apex_host",
+    "raw": "https://not-a-drainer.example.com",
+    "host": "not-a-drainer.example.com",
+    "url": "https://not-a-drainer.example.com"
+  },
+  "classification": {
+    "category": "wallet_drainer",
+    "severity": "high"
+  },
+  "evidence": {
+    "checklist": {
+      "HTTPS_STRICT": true,
+      "SSRF_SAFE_HOST": true,
+      "CORS_PREFLIGHT": true,
+      "ACTIONS_JSON_BIND": true,
+      "SCHEMA_VALID": true,
+      "HOMOGRAPH_GUARD": true,
+      "HREF_ORIGIN_MATCH": true,
+      "TX_DECODE_CLEAN": true,
+      "PROGRAM_ALLOWLIST": true,
+      "AUTHORITY_TRAP_SCAN": true,
+      "FEE_PAYER_ISOLATION": true,
+      "RPC_SIM_STATE_DIFF": true,
+      "CHAINED_NEXT_AUDIT": true,
+      "REGISTRY_REPUTATION": true
+    },
+    "riskScore": 100,
+    "failedChecks": [],
+    "summary": "Report claimed a drainer but the re-inspection passed all 14 points, the simulation showed no outflow and the owner produced a counter-bond with a signed attestation.",
+    "proofs": []
+  },
+  "reporter": {
+    "wallet": "Aq5Z7uXb6zWvV4eRk3pN9cT2yF8mH1jLsD6gB0nQ4rTz",
+    "tier": 0,
+    "bondSol": 0.1,
+    "signed": true,
+    "signature": "4hXk2LmQ9pRt7VbN3sYwZ8cDfG1jHnP5qTuW6eRaS2yUiO4kLm9XbV3cN7qZ1tR5pY8wEj2sF6hK0aD3gMbLnQ",
+    "signedMessage": "wink-report:WINK-2025-10-6B0N:sha256:demo-preview"
+  },
+  "optimisticWindow": {
+    "hours": 48,
+    "reason": "48h standard — phishing / spoofed host requires owner response time.",
+    "startedAt": "2026-12-02T09:07:52.342Z",
+    "deadline": "2026-12-04T09:07:52.342Z"
+  },
+  "status": "rejected_false",
+  "resolution": {
+    "decidedAt": "2026-12-04T11:07:52.342Z",
+    "verdict": "rejected_false",
+    "feePct": 0,
+    "refundPct": 25,
+    "slashPct": 75,
+    "bondPayoutSol": 0.025,
+    "note": "Griefing report. 75% of the bond slashed to the anti-griefing pool."
+  }
+}

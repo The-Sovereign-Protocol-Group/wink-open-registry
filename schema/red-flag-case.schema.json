@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/The-Sovereign-Protocol-Group/wink-open-registry/schema/red-flag-case.schema.json",
+  "title": "Wink Open Registry — Red Flag Case",
+  "description": "schemaVersion 1.0.0. One JSON file per case under cases/pending/ or cases/finalized/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "caseId",
+    "submittedAt",
+    "cluster",
+    "target",
+    "classification",
+    "evidence",
+    "reporter",
+    "optimisticWindow",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "caseId": {
+      "type": "string",
+      "pattern": "^WINK-[0-9]{4}-[0-9]{2}-[0-9A-Z]{4}$"
+    },
+    "submittedAt": { "type": "string", "format": "date-time" },
+    "cluster": { "enum": ["mainnet-beta", "devnet"] },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "raw", "host", "url"],
+      "properties": {
+        "type": { "enum": ["blink_url", "apex_host", "program_id", "drainer_wallet"] },
+        "raw": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "host": { "type": "string", "minLength": 1, "maxLength": 253 },
+        "url": { "type": ["string", "null"], "format": "uri" }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "severity"],
+      "properties": {
+        "category": {
+          "enum": [
+            "wallet_drainer",
+            "set_authority_trap",
+            "typosquat_homograph",
+            "bait_switch_redirect",
+            "chained_malicious_action",
+            "fake_airdrop_phishing"
+          ]
+        },
+        "severity": { "enum": ["critical", "high", "medium", "low"] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checklist", "riskScore", "failedChecks", "summary", "proofs"],
+      "properties": {
+        "checklist": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "HTTPS_STRICT",
+            "SSRF_SAFE_HOST",
+            "CORS_PREFLIGHT",
+            "ACTIONS_JSON_BIND",
+            "SCHEMA_VALID",
+            "HOMOGRAPH_GUARD",
+            "HREF_ORIGIN_MATCH",
+            "TX_DECODE_CLEAN",
+            "PROGRAM_ALLOWLIST",
+            "AUTHORITY_TRAP_SCAN",
+            "FEE_PAYER_ISOLATION",
+            "RPC_SIM_STATE_DIFF",
+            "CHAINED_NEXT_AUDIT",
+            "REGISTRY_REPUTATION"
+          ],
+          "properties": {
+            "HTTPS_STRICT": { "type": "boolean" },
+            "SSRF_SAFE_HOST": { "type": "boolean" },
+            "CORS_PREFLIGHT": { "type": "boolean" },
+            "ACTIONS_JSON_BIND": { "type": "boolean" },
+            "SCHEMA_VALID": { "type": "boolean" },
+            "HOMOGRAPH_GUARD": { "type": "boolean" },
+            "HREF_ORIGIN_MATCH": { "type": "boolean" },
+            "TX_DECODE_CLEAN": { "type": "boolean" },
+            "PROGRAM_ALLOWLIST": { "type": "boolean" },
+            "AUTHORITY_TRAP_SCAN": { "type": "boolean" },
+            "FEE_PAYER_ISOLATION": { "type": "boolean" },
+            "RPC_SIM_STATE_DIFF": { "type": "boolean" },
+            "CHAINED_NEXT_AUDIT": { "type": "boolean" },
+            "REGISTRY_REPUTATION": { "type": "boolean" }
+          }
+        },
+        "riskScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "failedChecks": {
+          "type": "array",
+          "maxItems": 14,
+          "items": {
+            "enum": [
+              "HTTPS_STRICT",
+              "SSRF_SAFE_HOST",
+              "CORS_PREFLIGHT",
+              "ACTIONS_JSON_BIND",
+              "SCHEMA_VALID",
+              "HOMOGRAPH_GUARD",
+              "HREF_ORIGIN_MATCH",
+              "TX_DECODE_CLEAN",
+              "PROGRAM_ALLOWLIST",
+              "AUTHORITY_TRAP_SCAN",
+              "FEE_PAYER_ISOLATION",
+              "RPC_SIM_STATE_DIFF",
+              "CHAINED_NEXT_AUDIT",
+              "REGISTRY_REPUTATION"
+            ]
+          }
+        },
+        "summary": { "type": "string", "minLength": 30, "maxLength": 1000 },
+        "victimTxSignature": {
+          "type": ["string", "null"],
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,90}$"
+        },
+        "decodedTx": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["version", "feePayer", "programIds", "instructionCount", "dangerousCalls", "truncated", "byteLength"],
+          "properties": {
+            "version": { "enum": ["legacy", "v0"] },
+            "feePayer": { "type": ["string", "null"] },
+            "programIds": { "type": "array", "maxItems": 64, "items": { "type": "string" } },
+            "instructionCount": { "type": "integer", "minimum": 0, "maximum": 400 },
+            "dangerousCalls": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "programId"],
+                "properties": {
+                  "kind": { "enum": ["SetAuthority", "Approve", "CloseAccount", "Assign"] },
+                  "programId": { "type": "string" }
+                }
+              }
+            },
+            "truncated": { "type": "boolean" },
+            "byteLength": { "type": "integer", "minimum": 0, "maximum": 1232 }
+          }
+        },
+        "proofs": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "mime", "sizeBytes", "width", "height", "sha256"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "mime": { "enum": ["image/png", "image/webp", "image/jpeg"] },
+              "sizeBytes": { "type": "integer", "minimum": 1, "maximum": 5242880 },
+              "width": { "type": "integer", "minimum": 1, "maximum": 20000 },
+              "height": { "type": "integer", "minimum": 1, "maximum": 20000 },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        }
+      }
+    },
+    "reporter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wallet", "tier", "bondSol", "signed"],
+      "properties": {
+        "wallet": { "type": ["string", "null"], "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$" },
+        "tier": { "enum": [0, 1, 2, 3] },
+        "bondSol": { "type": "number", "minimum": 0.05, "maximum": 1000 },
+        "signed": { "type": "boolean" },
+        "signature": { "type": ["string", "null"] },
+        "signedMessage": { "type": ["string", "null"] }
+      }
+    },
+    "optimisticWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hours", "reason", "startedAt", "deadline"],
+      "properties": {
+        "hours": { "enum": [24, 48, 72] },
+        "reason": { "type": "string", "minLength": 1 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "deadline": { "type": "string", "format": "date-time" }
+      }
+    },
+    "status": {
+      "enum": ["staged_l2", "challenged", "confirmed_malicious", "watchlist", "rejected_false"]
+    },
+    "resolution": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["decidedAt", "verdict", "feePct", "refundPct", "slashPct", "bondPayoutSol", "note"],
+      "properties": {
+        "decidedAt": { "type": "string", "format": "date-time" },
+        "verdict": { "enum": ["confirmed_malicious", "watchlist", "rejected_false"] },
+        "feePct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "refundPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "slashPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "bondPayoutSol": { "type": "number", "minimum": 0 },
+        "note": { "type": "string" }
+      }
+    },
+    "merkleRoot": { "type": ["string", "null"] },
+    "challenged": { "type": "boolean" }
+  }
+}

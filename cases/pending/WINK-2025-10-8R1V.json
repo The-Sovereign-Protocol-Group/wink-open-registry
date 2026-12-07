@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseId": "WINK-2025-10-8R1V",
+  "submittedAt": "2026-12-06T03:07:52.342Z",
+  "cluster": "devnet",
+  "target": {
+    "type": "program_id",
+    "raw": "Dshrt9sXk5Q7pXy2nKfV9T4mQjL3wB8eC6rNz1aYqTuB",
+    "host": "Dshrt9sXk5Q7pXy2nKfV9T4mQjL3wB8eC6rNz1aYqTuB",
+    "url": null
+  },
+  "classification": {
+    "category": "chained_malicious_action",
+    "severity": "medium"
+  },
+  "evidence": {
+    "checklist": {
+      "HTTPS_STRICT": true,
+      "SSRF_SAFE_HOST": true,
+      "CORS_PREFLIGHT": true,
+      "ACTIONS_JSON_BIND": true,
+      "SCHEMA_VALID": true,
+      "HOMOGRAPH_GUARD": true,
+      "HREF_ORIGIN_MATCH": true,
+      "TX_DECODE_CLEAN": true,
+      "PROGRAM_ALLOWLIST": true,
+      "AUTHORITY_TRAP_SCAN": true,
+      "FEE_PAYER_ISOLATION": true,
+      "RPC_SIM_STATE_DIFF": true,
+      "CHAINED_NEXT_AUDIT": false,
+      "REGISTRY_REPUTATION": true
+    },
+    "riskScore": 95,
+    "failedChecks": [
+      "CHAINED_NEXT_AUDIT"
+    ],
+    "summary": "First instruction is clean but the next-action link escapes to an unvetted origin that re-requests signing. Reported as a chained-action risk rather than a direct drainer.",
+    "proofs": []
+  },
+  "reporter": {
+    "wallet": "4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T",
+    "tier": 2,
+    "bondSol": 0.15,
+    "signed": true,
+    "signature": "4hXk2LmQ9pRt7VbN3sYwZ8cDfG1jHnP5qTuW6eRaS2yUiO4kLm9XbV3cN7qZ1tR5pY8wEj2sF6hK0aD3gMbLnQ",
+    "signedMessage": "wink-report:WINK-2025-10-8R1V:sha256:demo-preview"
+  },
+  "optimisticWindow": {
+    "hours": 48,
+    "reason": "48h standard — default optimistic window for unproven classification.",
+    "startedAt": "2026-12-06T03:07:52.342Z",
+    "deadline": "2026-12-08T03:07:52.342Z"
+  },
+  "status": "staged_l2",
+  "resolution": null
+}
