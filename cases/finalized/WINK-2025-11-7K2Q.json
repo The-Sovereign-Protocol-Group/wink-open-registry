@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseId": "WINK-2025-11-7K2Q",
+  "submittedAt": "2026-12-07T03:07:52.342Z",
+  "cluster": "mainnet-beta",
+  "target": {
+    "type": "blink_url",
+    "raw": "https://blink-rewards-claim.vercel.app/api/actions/claim",
+    "host": "blink-rewards-claim.vercel.app",
+    "url": "https://blink-rewards-claim.vercel.app/api/actions/claim"
+  },
+  "classification": {
+    "category": "fake_airdrop_phishing",
+    "severity": "high"
+  },
+  "evidence": {
+    "checklist": {
+      "HTTPS_STRICT": true,
+      "SSRF_SAFE_HOST": true,
+      "CORS_PREFLIGHT": true,
+      "ACTIONS_JSON_BIND": true,
+      "SCHEMA_VALID": true,
+      "HOMOGRAPH_GUARD": true,
+      "HREF_ORIGIN_MATCH": true,
+      "TX_DECODE_CLEAN": true,
+      "PROGRAM_ALLOWLIST": false,
+      "AUTHORITY_TRAP_SCAN": false,
+      "FEE_PAYER_ISOLATION": true,
+      "RPC_SIM_STATE_DIFF": false,
+      "CHAINED_NEXT_AUDIT": true,
+      "REGISTRY_REPUTATION": false
+    },
+    "riskScore": 58,
+    "failedChecks": [
+      "PROGRAM_ALLOWLIST",
+      "AUTHORITY_TRAP_SCAN",
+      "RPC_SIM_STATE_DIFF",
+      "REGISTRY_REPUTATION"
+    ],
+    "summary": "Claim button requests an Approve delegate of 100% of the wallet's WINK SPL balance to an unknown key. Simulation shows an unrequested outflow and the origin is not on the registry.",
+    "victimTxSignature": null,
+    "proofs": []
+  },
+  "reporter": {
+    "wallet": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "tier": 2,
+    "bondSol": 0.25,
+    "signed": false,
+    "signature": null,
+    "signedMessage": null
+  },
+  "optimisticWindow": {
+    "hours": 48,
+    "reason": "48h standard — phishing / spoofed host requires owner response time.",
+    "startedAt": "2026-12-07T03:07:52.342Z",
+    "deadline": "2026-12-09T03:07:52.342Z"
+  },
+  "status": "confirmed_malicious",
+  "resolution": {
+    "decidedAt": "2026-12-09T14:17:10.892Z",
+    "verdict": "confirmed_malicious",
+    "feePct": 20,
+    "refundPct": 80,
+    "slashPct": 0,
+    "bondPayoutSol": 0.2,
+    "note": "Auto-promoted by scripts/merkle.ts — window expired with no winning appeal."
+  },
+  "challenged": false
+}

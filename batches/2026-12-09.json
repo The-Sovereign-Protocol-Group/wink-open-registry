@@ -1,0 +1,160 @@
+{
+  "kind": "wink-registry-batch",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-09T14:17:11.453Z",
+  "leafPreimage": "<host>:<status>:<caseId>",
+  "count": 6,
+  "merkleRoot": "838f4218997049f48f32128665c16eb4bd8eb50639cbe49981cf60f2535bd762",
+  "cases": [
+    {
+      "caseId": "WINK-2025-10-2C6P",
+      "host": "app-phantom-verify.top",
+      "status": "confirmed_malicious"
+    },
+    {
+      "caseId": "WINK-2025-10-6B0N",
+      "host": "not-a-drainer.example.com",
+      "status": "rejected_false"
+    },
+    {
+      "caseId": "WINK-2025-10-8R1V",
+      "host": "Dshrt9sXk5Q7pXy2nKfV9T4mQjL3wB8eC6rNz1aYqTuB",
+      "status": "confirmed_malicious"
+    },
+    {
+      "caseId": "WINK-2025-10-9F4D",
+      "host": "so1ana-actions-rewards.xyz",
+      "status": "confirmed_malicious"
+    },
+    {
+      "caseId": "WINK-2025-11-3M8T",
+      "host": "jup.ag.airdrop-claim.xyz",
+      "status": "confirmed_malicious"
+    },
+    {
+      "caseId": "WINK-2025-11-7K2Q",
+      "host": "blink-rewards-claim.vercel.app",
+      "status": "confirmed_malicious"
+    }
+  ],
+  "proofs": [
+    {
+      "caseId": "WINK-2025-10-8R1V",
+      "value": "Dshrt9sXk5Q7pXy2nKfV9T4mQjL3wB8eC6rNz1aYqTuB:confirmed_malicious:WINK-2025-10-8R1V",
+      "leaf": "38fc70350c540ed1485bf7f579faf33add541a1edee8938e8a8726114230bcdf",
+      "index": 0,
+      "siblings": [
+        {
+          "hash": "8b90cb7114d6089e4e72d1b40785dabba00ef0c85819fdaa1fdfe29b4ffae045",
+          "position": "right"
+        },
+        {
+          "hash": "c8de390d6a6be2192f236e21e913dde89292a79989a38479e8533fd30a35bad1",
+          "position": "right"
+        },
+        {
+          "hash": "ab66aaa390fc9845886353e6047baaf8ef6871ed17f55af7d3891510962e8995",
+          "position": "right"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-10-2C6P",
+      "value": "app-phantom-verify.top:confirmed_malicious:WINK-2025-10-2C6P",
+      "leaf": "8b90cb7114d6089e4e72d1b40785dabba00ef0c85819fdaa1fdfe29b4ffae045",
+      "index": 1,
+      "siblings": [
+        {
+          "hash": "38fc70350c540ed1485bf7f579faf33add541a1edee8938e8a8726114230bcdf",
+          "position": "left"
+        },
+        {
+          "hash": "c8de390d6a6be2192f236e21e913dde89292a79989a38479e8533fd30a35bad1",
+          "position": "right"
+        },
+        {
+          "hash": "ab66aaa390fc9845886353e6047baaf8ef6871ed17f55af7d3891510962e8995",
+          "position": "right"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-11-7K2Q",
+      "value": "blink-rewards-claim.vercel.app:confirmed_malicious:WINK-2025-11-7K2Q",
+      "leaf": "0d70cd7b320f9b72bbd42e632adc656d62c5d3ff4665d1f4e2ca6d93da300409",
+      "index": 2,
+      "siblings": [
+        {
+          "hash": "1fd9281e0dab85849565d832b7880cd49ab74d80c1bcedc88f8f67b36665a9b3",
+          "position": "right"
+        },
+        {
+          "hash": "430db290d3fedae8dd1f9ebe534126914b85e2aafc22c1afaa388f929e39ac1f",
+          "position": "left"
+        },
+        {
+          "hash": "ab66aaa390fc9845886353e6047baaf8ef6871ed17f55af7d3891510962e8995",
+          "position": "right"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-11-3M8T",
+      "value": "jup.ag.airdrop-claim.xyz:confirmed_malicious:WINK-2025-11-3M8T",
+      "leaf": "1fd9281e0dab85849565d832b7880cd49ab74d80c1bcedc88f8f67b36665a9b3",
+      "index": 3,
+      "siblings": [
+        {
+          "hash": "0d70cd7b320f9b72bbd42e632adc656d62c5d3ff4665d1f4e2ca6d93da300409",
+          "position": "left"
+        },
+        {
+          "hash": "430db290d3fedae8dd1f9ebe534126914b85e2aafc22c1afaa388f929e39ac1f",
+          "position": "left"
+        },
+        {
+          "hash": "ab66aaa390fc9845886353e6047baaf8ef6871ed17f55af7d3891510962e8995",
+          "position": "right"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-10-6B0N",
+      "value": "not-a-drainer.example.com:rejected_false:WINK-2025-10-6B0N",
+      "leaf": "0cf7c24e63963194760e5793876848b03ee43153ef628fe6ebcb7a9ecb730569",
+      "index": 4,
+      "siblings": [
+        {
+          "hash": "92560b73fb91211987af2f1ac7e919643066eb5709490f136a7cdbc93cbd57a9",
+          "position": "right"
+        },
+        {
+          "hash": "2dde38aea18060fc61173adc884d663b44baac801afa75146443c386967fd793",
+          "position": "left"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "caseId": "WINK-2025-10-9F4D",
+      "value": "so1ana-actions-rewards.xyz:confirmed_malicious:WINK-2025-10-9F4D",
+      "leaf": "92560b73fb91211987af2f1ac7e919643066eb5709490f136a7cdbc93cbd57a9",
+      "index": 5,
+      "siblings": [
+        {
+          "hash": "0cf7c24e63963194760e5793876848b03ee43153ef628fe6ebcb7a9ecb730569",
+          "position": "left"
+        },
+        {
+          "hash": "2dde38aea18060fc61173adc884d663b44baac801afa75146443c386967fd793",
+          "position": "left"
+        }
+      ],
+      "valid": true
+    }
+  ]
+}
