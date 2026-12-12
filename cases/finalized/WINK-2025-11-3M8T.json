@@ -55,7 +55,7 @@
   },
   "status": "confirmed_malicious",
   "resolution": {
-    "decidedAt": "2026-12-11T17:40:19.028Z",
+    "decidedAt": "2026-12-12T16:32:03.112Z",
     "verdict": "confirmed_malicious",
     "feePct": 20,
     "refundPct": 80,
